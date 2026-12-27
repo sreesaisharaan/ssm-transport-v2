@@ -19,6 +19,7 @@ const NO_STORE_HEADERS = {
 
 const MAX_BATCH_ITEMS = 50;
 const MAX_PRICE_UPDATES = 200;
+const MAX_UNIT_PRICE = 100_000_000;
 
 export async function GET() {
   try {
@@ -126,9 +127,15 @@ export async function POST(request: Request) {
       }
       const numericItemPrice =
         typeof itemPrice === "number" ? itemPrice : Number(itemPrice);
-      if (!Number.isFinite(numericItemPrice) || numericItemPrice <= 0) {
+      if (
+        !Number.isFinite(numericItemPrice) ||
+        numericItemPrice <= 0 ||
+        numericItemPrice > MAX_UNIT_PRICE
+      ) {
         return NextResponse.json(
-          { error: `Price for "${itemName.trim()}" must be a positive number` },
+          {
+            error: `Price for "${itemName.trim()}" must be a positive number up to ${MAX_UNIT_PRICE}`,
+          },
           { status: 400, headers: NO_STORE_HEADERS }
         );
       }
@@ -179,14 +186,15 @@ export async function POST(request: Request) {
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Failed to add items";
-      const status =
+      const isClientError =
         message.startsWith("Unknown material id") ||
-        message.includes("required")
-          ? 400
-          : 500;
+        message.includes("required");
+      if (!isClientError) {
+        console.error("Failed to add material batch:", err);
+      }
       return NextResponse.json(
-        { error: message },
-        { status, headers: NO_STORE_HEADERS }
+        { error: isClientError ? message : "Failed to save materials" },
+        { status: isClientError ? 400 : 500, headers: NO_STORE_HEADERS }
       );
     }
   }
@@ -215,9 +223,13 @@ export async function POST(request: Request) {
   }
 
   const numericPrice = typeof price === "number" ? price : Number(price);
-  if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+  if (
+    !Number.isFinite(numericPrice) ||
+    numericPrice <= 0 ||
+    numericPrice > MAX_UNIT_PRICE
+  ) {
     return NextResponse.json(
-      { error: "Price must be a positive number" },
+      { error: `Price must be a positive number up to ${MAX_UNIT_PRICE}` },
       { status: 400, headers: NO_STORE_HEADERS }
     );
   }
@@ -254,14 +266,15 @@ export async function POST(request: Request) {
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to add material item";
-    const status =
+    const isClientError =
       message.startsWith("Unknown material id") ||
-      message.includes("required")
-        ? 400
-        : 500;
+      message.includes("required");
+    if (!isClientError) {
+      console.error("Failed to add material item:", err);
+    }
     return NextResponse.json(
-      { error: message },
-      { status, headers: NO_STORE_HEADERS }
+      { error: isClientError ? message : "Failed to save material item" },
+      { status: isClientError ? 400 : 500, headers: NO_STORE_HEADERS }
     );
   }
 }
@@ -330,9 +343,13 @@ export async function PATCH(request: Request) {
       );
     }
     const numericPrice = typeof price === "number" ? price : Number(price);
-    if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+    if (
+      !Number.isFinite(numericPrice) ||
+      numericPrice <= 0 ||
+      numericPrice > MAX_UNIT_PRICE
+    ) {
       return NextResponse.json(
-        { error: "Price must be a positive number" },
+        { error: `Price must be a positive number up to ${MAX_UNIT_PRICE}` },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
@@ -368,16 +385,17 @@ export async function PATCH(request: Request) {
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Failed to edit material";
-      const status =
+      const isClientError =
         message.startsWith("Unknown material id") ||
         message.includes("required") ||
         message.includes("between 1 and") ||
-        message.includes("positive number")
-          ? 400
-          : 500;
+        message.includes("positive number");
+      if (!isClientError) {
+        console.error("Failed to edit material:", err);
+      }
       return NextResponse.json(
-        { error: message },
-        { status, headers: NO_STORE_HEADERS }
+        { error: isClientError ? message : "Failed to edit material" },
+        { status: isClientError ? 400 : 500, headers: NO_STORE_HEADERS }
       );
     }
   }
@@ -423,14 +441,15 @@ export async function PATCH(request: Request) {
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Failed to reorder materials";
-      const status =
+      const isClientError =
         message.startsWith("Unknown material id") ||
-        message.includes("orderedIds must contain")
-          ? 400
-          : 500;
+        message.includes("orderedIds must contain");
+      if (!isClientError) {
+        console.error("Failed to reorder materials:", err);
+      }
       return NextResponse.json(
-        { error: message },
-        { status, headers: NO_STORE_HEADERS }
+        { error: isClientError ? message : "Failed to reorder materials" },
+        { status: isClientError ? 400 : 500, headers: NO_STORE_HEADERS }
       );
     }
   }
@@ -472,9 +491,15 @@ export async function PATCH(request: Request) {
     }
 
     const numericPrice = typeof price === "number" ? price : Number(price);
-    if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+    if (
+      !Number.isFinite(numericPrice) ||
+      numericPrice <= 0 ||
+      numericPrice > MAX_UNIT_PRICE
+    ) {
       return NextResponse.json(
-        { error: `Price for "${id}" must be a positive number` },
+        {
+          error: `Price for "${id}" must be a positive number up to ${MAX_UNIT_PRICE}`,
+        },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
@@ -499,10 +524,13 @@ export async function PATCH(request: Request) {
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to update materials";
-    const status = message.startsWith("Unknown material id") ? 400 : 500;
+    const isClientError = message.startsWith("Unknown material id");
+    if (!isClientError) {
+      console.error("Failed to update material prices:", err);
+    }
     return NextResponse.json(
-      { error: message },
-      { status, headers: NO_STORE_HEADERS }
+      { error: isClientError ? message : "Failed to update materials" },
+      { status: isClientError ? 400 : 500, headers: NO_STORE_HEADERS }
     );
   }
 }
@@ -550,14 +578,15 @@ export async function DELETE(request: Request) {
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to delete material item";
-    const status =
+    const isClientError =
       message.startsWith("Unknown material id") ||
-      message.includes("At least one")
-        ? 400
-        : 500;
+      message.includes("At least one");
+    if (!isClientError) {
+      console.error("Failed to delete material item:", err);
+    }
     return NextResponse.json(
-      { error: message },
-      { status, headers: NO_STORE_HEADERS }
+      { error: isClientError ? message : "Failed to delete material item" },
+      { status: isClientError ? 400 : 500, headers: NO_STORE_HEADERS }
     );
   }
 }

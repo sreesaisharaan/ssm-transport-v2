@@ -12,6 +12,7 @@ import { getCategories } from "@/lib/categories";
 import { getMaterials } from "@/lib/materials";
 import { absoluteUrl, materialPagePath } from "@/lib/publicCatalog";
 import { siteUrl } from "@/lib/siteUrl";
+import { formatVariantLabel } from "@/lib/variantLabel";
 import { AboutScrollSection } from "@/components/AboutScrollSection";
 import { FaqSection } from "@/components/FaqSection";
 import { HeroTruckStage } from "@/components/HeroTruckStage";
@@ -62,11 +63,12 @@ export default async function HomePage() {
   const productItems = materials.flatMap((material) => {
     if (material.variants && material.variants.length > 0) {
       return material.variants.map((variant) => {
-        const name = variant.name
+        const variantLabel = formatVariantLabel(variant, material.variants!);
+        const name = variantLabel
           .toLowerCase()
           .includes(material.name.toLowerCase())
-          ? variant.name
-          : `${material.name} - ${variant.name}`;
+          ? variantLabel
+          : `${material.name} - ${variantLabel}`;
         return {
           name,
           description: variant.subtitle,
@@ -195,7 +197,7 @@ export default async function HomePage() {
   };
 
   return (
-    <div id="home" className="min-h-screen overflow-x-clip bg-[#12161B] text-[#161B21]">
+    <div id="home" className="min-h-screen overflow-x-clip bg-[#E3D5CA] text-[#2B211B]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -245,32 +247,32 @@ export default async function HomePage() {
         {/* 6. Quick Quote & Dispatch Contact + Yard Map */}
         <section
           id="quote"
-          className="scroll-mt-16 border-t border-[#D8D6CE] bg-[#E8E6DF] py-16 text-[#161B21] sm:py-24"
+          className="scroll-mt-16 border-t border-[#D6C7BC] bg-[#E3D5CA] py-16 text-[#2B211B] sm:py-24"
         >
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
             <div className="flex flex-col justify-center lg:col-span-5">
-              <p className="text-sm font-semibold text-[#B4690E]">
+              <p className="text-sm font-semibold text-[#774936]">
                 Instant Estimate
               </p>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#161B21] sm:text-5xl">
+              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#2B211B] sm:text-5xl">
                 Request a Quick Quote
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#4E5866] sm:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-[#5C4D43] sm:text-base">
                 Calculate your estimated load cost in seconds using our live
                 yard rates, then send your order straight to our dispatch desk
                 on WhatsApp for immediate scheduling.
               </p>
 
-              <div className="mt-8 divide-y divide-[#D8D6CE] border border-[#D8D6CE] bg-white">
+              <div className="mt-8 divide-y divide-[#D6C7BC] border border-[#D6C7BC] bg-white">
                 <div className="flex items-start gap-3.5 p-4">
-                  <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#B4690E]" />
+                  <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#774936]" />
                   <div>
-                    <p className="text-xs font-semibold text-[#4E5866]">
+                    <p className="text-xs font-semibold text-[#5C4D43]">
                       Direct Dispatch Phone
                     </p>
                     <a
                       href={telHref}
-                      className="mt-0.5 inline-block font-display text-2xl font-bold text-[#161B21] tabular-nums transition hover:text-[#B4690E]"
+                      className="mt-0.5 inline-block font-display text-2xl font-bold text-[#2B211B] tabular-nums transition hover:text-[#774936]"
                     >
                       {phone}
                     </a>
@@ -278,27 +280,27 @@ export default async function HomePage() {
                 </div>
 
                 <div className="flex items-start gap-3.5 p-4">
-                  <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#B4690E]" />
+                  <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#774936]" />
                   <div>
-                    <p className="text-xs font-semibold text-[#4E5866]">
+                    <p className="text-xs font-semibold text-[#5C4D43]">
                       Dispatch Hours
                     </p>
-                    <p className="mt-0.5 text-sm font-semibold text-[#161B21]">
+                    <p className="mt-0.5 text-sm font-semibold text-[#2B211B]">
                       Mon – Sun • 6:00 AM – 8:00 PM
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3.5 p-4">
-                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#B4690E]" />
+                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#774936]" />
                   <div>
-                    <p className="text-xs font-semibold text-[#4E5866]">
+                    <p className="text-xs font-semibold text-[#5C4D43]">
                       Stock Yard &amp; Service Areas
                     </p>
-                    <p className="mt-0.5 text-sm font-semibold text-[#161B21]">
+                    <p className="mt-0.5 text-sm font-semibold text-[#2B211B]">
                       {fullAddress}
                     </p>
-                    <p className="mt-1 text-xs text-[#4E5866]">
+                    <p className="mt-1 text-xs text-[#5C4D43]">
                       Construction material supply across Erode, Perundurai,
                       Bhavani, Tirupur &amp; Namakkal
                     </p>
@@ -306,7 +308,7 @@ export default async function HomePage() {
                       href={googleMapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#B4690E] transition hover:text-[#92530A] hover:underline"
+                      className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#774936] transition hover:text-[#613A2A] hover:underline"
                     >
                       <span>View Yard on Google Maps</span>
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -326,7 +328,7 @@ export default async function HomePage() {
             </div>
 
             <div className="lg:col-span-12">
-              <div className="overflow-hidden border border-[#D8D6CE] bg-white p-2">
+              <div className="overflow-hidden border border-[#D6C7BC] bg-white p-2">
                 <iframe
                   title={`${companyName} Yard Location in Erode`}
                   src={googleMapsEmbedUrl}
@@ -340,18 +342,18 @@ export default async function HomePage() {
         </section>
       </main>
 
-      {/* Deep Quarry Basalt Footer */}
-      <footer className="border-t border-[#262F3A] bg-[#12161B] text-[#F5F5F2]">
+      {/* Deep Espresso Footer */}
+      <footer className="border-t border-[#42332B] bg-[#2B211B] text-[#FAF7F4]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             <div>
               <div className="flex items-center gap-3.5">
                 <SsmLogo size="lg" variant="dark" />
-                <span className="font-display text-2xl font-bold text-[#F5F5F2]">
+                <span className="font-display text-2xl font-bold text-[#FAF7F4]">
                   {companyName}
                 </span>
               </div>
-              <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#A8B2BF]">
+              <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#D6C7BC]">
                 Trusted transport &amp; construction material supplier since{" "}
                 {establishedYear} — supplying M-Sand, P-Sand, Gravel, Bricks,
                 and Cement in and around Erode, Tirupur, and Namakkal.
@@ -359,62 +361,62 @@ export default async function HomePage() {
             </div>
 
             <div>
-              <h4 className="text-xs font-semibold text-[#E89B1E]">
+              <h4 className="text-xs font-semibold text-[#F0CBB0]">
                 Contact Dispatch
               </h4>
               <div className="mt-3 flex flex-col gap-2.5 text-sm">
                 <a
                   href={telHref}
-                  className="inline-flex items-center gap-2 font-medium text-[#F5F5F2] tabular-nums transition hover:text-[#E89B1E]"
+                  className="inline-flex items-center gap-2 font-medium text-[#FAF7F4] tabular-nums transition hover:text-[#F0CBB0]"
                 >
-                  <Phone className="h-4 w-4 text-[#E89B1E]" />
+                  <Phone className="h-4 w-4 text-[#F0CBB0]" />
                   {phone}
                 </a>
                 <a
                   href={defaultWaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 font-medium text-[#F5F5F2] transition hover:text-[#E89B1E]"
+                  className="inline-flex items-center gap-2 font-medium text-[#FAF7F4] transition hover:text-[#F0CBB0]"
                 >
-                  <MessageCircle className="h-4 w-4 text-[#E89B1E]" />
+                  <MessageCircle className="h-4 w-4 text-[#F0CBB0]" />
                   Chat on WhatsApp
                 </a>
                 <a
                   href={googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-start gap-2 font-medium text-[#D5DCE4] transition hover:text-[#E89B1E]"
+                  className="inline-flex items-start gap-2 font-medium text-[#E3D5CA] transition hover:text-[#F0CBB0]"
                 >
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#E89B1E]" />
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#F0CBB0]" />
                   <span>{fullAddress}</span>
-                  <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E89B1E]" />
+                  <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F0CBB0]" />
                 </a>
               </div>
             </div>
 
             <div>
-              <h4 className="text-xs font-semibold text-[#E89B1E]">
+              <h4 className="text-xs font-semibold text-[#F0CBB0]">
                 Service Hours
               </h4>
-              <p className="mt-3 text-sm text-[#F5F5F2]">
+              <p className="mt-3 text-sm text-[#FAF7F4]">
                 Monday – Sunday: 6:00 AM – 8:00 PM
               </p>
-              <p className="mt-1 text-xs text-[#A8B2BF]">
+              <p className="mt-1 text-xs text-[#D6C7BC]">
                 Advance bookings accepted for early-morning concrete pours.
               </p>
             </div>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 border-t border-[#262F3A] pt-8 sm:grid-cols-2">
+          <div className="mt-10 grid grid-cols-1 gap-6 border-t border-[#42332B] pt-8 sm:grid-cols-2">
             <div>
-              <h4 className="text-xs font-semibold text-[#E89B1E]">
+              <h4 className="text-xs font-semibold text-[#F0CBB0]">
                 Materials
               </h4>
               <ul className="mt-3 space-y-2 text-sm">
                 <li>
                   <Link
                     href="/materials/m-sand"
-                    className="font-medium text-[#D5DCE4] transition hover:text-[#E89B1E]"
+                    className="font-medium text-[#E3D5CA] transition hover:text-[#F0CBB0]"
                   >
                     M-Sand rates
                   </Link>
@@ -422,7 +424,7 @@ export default async function HomePage() {
                 <li>
                   <Link
                     href="/materials/p-sand"
-                    className="font-medium text-[#D5DCE4] transition hover:text-[#E89B1E]"
+                    className="font-medium text-[#E3D5CA] transition hover:text-[#F0CBB0]"
                   >
                     P-Sand rates
                   </Link>
@@ -430,7 +432,7 @@ export default async function HomePage() {
                 <li>
                   <Link
                     href="/materials/bricks"
-                    className="font-medium text-[#D5DCE4] transition hover:text-[#E89B1E]"
+                    className="font-medium text-[#E3D5CA] transition hover:text-[#F0CBB0]"
                   >
                     Brick rates and units
                   </Link>
@@ -438,7 +440,7 @@ export default async function HomePage() {
                 <li>
                   <Link
                     href="/materials/cement"
-                    className="font-medium text-[#D5DCE4] transition hover:text-[#E89B1E]"
+                    className="font-medium text-[#E3D5CA] transition hover:text-[#F0CBB0]"
                   >
                     Cement rates
                   </Link>
@@ -446,14 +448,14 @@ export default async function HomePage() {
               </ul>
             </div>
             <div>
-              <h4 className="text-xs font-semibold text-[#E89B1E]">
+              <h4 className="text-xs font-semibold text-[#F0CBB0]">
                 Delivery
               </h4>
               <ul className="mt-3 space-y-2 text-sm">
                 <li>
                   <Link
                     href="/delivery/erode"
-                    className="font-medium text-[#D5DCE4] transition hover:text-[#E89B1E]"
+                    className="font-medium text-[#E3D5CA] transition hover:text-[#F0CBB0]"
                   >
                     Erode, from the Moolapalayam yard
                   </Link>
@@ -461,7 +463,7 @@ export default async function HomePage() {
                 <li>
                   <Link
                     href="/delivery/tirupur"
-                    className="font-medium text-[#D5DCE4] transition hover:text-[#E89B1E]"
+                    className="font-medium text-[#E3D5CA] transition hover:text-[#F0CBB0]"
                   >
                     Tirupur, loaded in Erode
                   </Link>
@@ -469,7 +471,7 @@ export default async function HomePage() {
                 <li>
                   <Link
                     href="/delivery/namakkal"
-                    className="font-medium text-[#D5DCE4] transition hover:text-[#E89B1E]"
+                    className="font-medium text-[#E3D5CA] transition hover:text-[#F0CBB0]"
                   >
                     Namakkal, loaded in Erode
                   </Link>
@@ -478,7 +480,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-[#262F3A] pt-6 text-xs text-[#C6CDD6] sm:flex-row">
+          <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-[#42332B] pt-6 text-xs text-[#E3D5CA] sm:flex-row">
             <p>
               © {copyrightYear} {companyName}. All rights reserved.
             </p>

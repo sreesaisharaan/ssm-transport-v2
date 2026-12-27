@@ -20,34 +20,34 @@ export function PublicPageShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-[#F3F2EE] text-[#161B21]">
-      <header className="sticky top-0 z-40 border-b border-[#262F3A] bg-[#12161B]/95 backdrop-blur-md">
+    <div className="min-h-screen bg-[#F7F2EE] text-[#2B211B]">
+      <header className="sticky top-0 z-40 border-b border-[#D6C7BC] bg-[#FAF7F4]/95 backdrop-blur-md">
         <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex shrink-0 items-center gap-2.5">
-            <SsmLogo size="md" variant="dark" />
-            <span className="whitespace-nowrap font-display text-2xl font-bold tracking-tight text-[#F5F5F2] sm:text-[26px]">
+            <SsmLogo size="md" variant="light" />
+            <span className="whitespace-nowrap font-display text-2xl font-bold tracking-tight text-[#2B211B] sm:text-[26px]">
               {companyName}
             </span>
           </Link>
           <nav className="flex items-center gap-2 text-sm font-semibold">
             <Link
               href="/#quote"
-              className="hidden px-3 py-2 text-[#C6CDD6] transition hover:text-[#E89B1E] sm:inline"
+              className="hidden px-3 py-2 text-[#4A3B32] transition hover:text-[#774936] sm:inline"
             >
               Quick Quote
             </Link>
             <a
               href={telHref}
-              className="inline-flex items-center gap-1.5 rounded-sm border border-[#323D4B] bg-[#1C222A] px-3 py-2 text-[#F5F5F2] transition hover:border-[#E89B1E] hover:text-[#E89B1E]"
+              className="inline-flex items-center gap-1.5 rounded-sm border border-[#D6C7BC] bg-white px-3 py-2 text-[#2B211B] transition hover:border-[#774936] hover:text-[#774936]"
             >
-              <Phone className="h-4 w-4 text-[#E89B1E]" />
+              <Phone className="h-4 w-4 text-[#774936]" />
               <span className="hidden sm:inline">Call</span>
             </a>
             <a
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-sm bg-[#E89B1E] px-3.5 py-2 font-bold text-[#12161B] transition hover:bg-[#F4AE33]"
+              className="inline-flex items-center gap-1.5 rounded-sm bg-[#774936] px-3.5 py-2 font-bold text-white transition hover:bg-[#613A2A]"
             >
               <MessageCircle className="h-4 w-4" />
               WhatsApp
@@ -60,11 +60,11 @@ export function PublicPageShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <footer className="border-t border-[#262F3A] bg-[#12161B] text-[#F5F5F2]">
+      <footer className="border-t border-[#42332B] bg-[#2B211B] text-[#FAF7F4]">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8">
           <div>
             <p className="font-display text-2xl font-bold">{companyName}</p>
-            <p className="mt-2 text-sm leading-relaxed text-[#A8B2BF]">
+            <p className="mt-2 text-sm leading-relaxed text-[#D6C7BC]">
               Construction material supplier since {establishedYear}. Yard at{" "}
               {fullAddress}. Dispatch {phone}, 6:00 AM to 8:00 PM every day.
             </p>
@@ -72,7 +72,7 @@ export function PublicPageShell({ children }: { children: ReactNode }) {
               href={googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#E89B1E] hover:text-[#F4AE33] hover:underline"
+              className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#F0CBB0] hover:text-white hover:underline"
             >
               <MapPin className="h-4 w-4 shrink-0" />
               <span>View Yard on Google Maps</span>
@@ -80,37 +80,37 @@ export function PublicPageShell({ children }: { children: ReactNode }) {
             </a>
           </div>
           <div>
-            <h2 className="text-xs font-semibold text-[#E89B1E]">Materials</h2>
+            <h2 className="text-xs font-semibold text-[#F0CBB0]">Materials</h2>
             <ul className="mt-3 space-y-2 text-sm">
               {MATERIAL_PAGES.map((page) => (
                 <li key={page.slug}>
-                  <a
+                  <Link
                     href={`/materials/${page.slug}`}
-                    className="font-medium text-[#D5DCE4] transition hover:text-[#E89B1E]"
+                    className="font-medium text-[#E3D5CA] transition hover:text-[#F0CBB0]"
                   >
                     {page.navLabel}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <h2 className="text-xs font-semibold text-[#E89B1E]">Delivery</h2>
+            <h2 className="text-xs font-semibold text-[#F0CBB0]">Delivery</h2>
             <ul className="mt-3 space-y-2 text-sm">
               {DELIVERY_PAGES.map((page) => (
                 <li key={page.slug}>
-                  <a
+                  <Link
                     href={`/delivery/${page.slug}`}
-                    className="font-medium text-[#D5DCE4] transition hover:text-[#E89B1E]"
+                    className="font-medium text-[#E3D5CA] transition hover:text-[#F0CBB0]"
                   >
                     {page.city}
-                  </a>
+                  </Link>
                 </li>
               ))}
               <li>
                 <Link
                   href="/#quote"
-                  className="font-medium text-[#D5DCE4] transition hover:text-[#E89B1E]"
+                  className="font-medium text-[#E3D5CA] transition hover:text-[#F0CBB0]"
                 >
                   Quick Quote
                 </Link>

@@ -89,6 +89,8 @@ function base64UrlToBytes(token: string): Uint8Array {
   return bytes;
 }
 
+export const MAX_QUOTATION_ITEMS = 10;
+
 export function encodeQuotationToken(payload: QuotationPayload): string {
   const wire: CompactWirePayload = {
     r: payload.quoteRef.slice(0, 32),
@@ -97,7 +99,7 @@ export function encodeQuotationToken(payload: QuotationPayload): string {
     p: payload.customerPhone.slice(0, 40),
     l: payload.deliveryLocation.slice(0, 240),
     ...(payload.notes?.trim() ? { o: payload.notes.trim().slice(0, 240) } : {}),
-    i: payload.items.slice(0, 15).map((item) => [
+    i: payload.items.slice(0, MAX_QUOTATION_ITEMS).map((item) => [
       item.materialName.slice(0, 80),
       (item.variantName ?? "").slice(0, 80),
       item.unit.slice(0, 30),
@@ -123,13 +125,18 @@ export function decodeQuotationToken(
   try {
     const jsonBytes = base64UrlToBytes(token);
     const parsed = JSON.parse(new TextDecoder().decode(jsonBytes)) as Partial<CompactWirePayload>;
-    if (!parsed || !Array.isArray(parsed.i) || parsed.i.length === 0) {
+    if (
+      !parsed ||
+      !Array.isArray(parsed.i) ||
+      parsed.i.length === 0 ||
+      parsed.i.length > MAX_QUOTATION_ITEMS
+    ) {
       return null;
     }
 
     const items: QuotationLineItem[] = [];
-    for (const entry of parsed.i.slice(0, 15)) {
-      if (!Array.isArray(entry) || entry.length < 5) continue;
+    for (const entry of parsed.i) {
+      if (!Array.isArray(entry) || entry.length < 5) return null;
       const materialName = String(entry[0] ?? "").trim().slice(0, 80);
       const variantName = String(entry[1] ?? "").trim().slice(0, 80);
       const unit = String(entry[2] ?? "Units").trim().slice(0, 30) || "Units";
@@ -138,11 +145,11 @@ export function decodeQuotationToken(
       if (
         !materialName ||
         !Number.isFinite(unitPrice) ||
-        unitPrice < 0 ||
+        unitPrice <= 0 ||
         !Number.isFinite(quantity) ||
         quantity <= 0
       ) {
-        continue;
+        return null;
       }
       items.push({
         materialName,
@@ -448,7 +455,7 @@ export function generateQuotationPdfBytes(payload: QuotationPayload): Uint8Array
   cursorY -= thH;
 
   // Table Rows
-  const maxRows = Math.min(payload.items.length, 10);
+  const maxRows = Math.min(payload.items.length, MAX_QUOTATION_ITEMS);
   for (let i = 0; i < maxRows; i += 1) {
     const item = payload.items[i];
     const desc = item.variantName

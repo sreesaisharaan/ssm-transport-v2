@@ -50,7 +50,26 @@ export function verifySameOrigin(request: Request): boolean {
 
   const origin = request.headers.get("origin");
   if (origin === null) {
-    return true;
+    // Fallback to Referer when Origin is absent on browser requests.
+    const referer = request.headers.get("referer");
+    if (referer === null) {
+      return true;
+    }
+    const trimmedReferer = referer.trim();
+    if (!trimmedReferer) {
+      return false;
+    }
+    let refererUrl: URL;
+    try {
+      refererUrl = new URL(trimmedReferer);
+    } catch {
+      return false;
+    }
+    if (isSecureCookie(request) && refererUrl.protocol !== "https:") {
+      return false;
+    }
+    const allowedHosts = getAllowedHosts(request);
+    return allowedHosts.has(refererUrl.host.toLowerCase());
   }
 
   const trimmedOrigin = origin.trim();

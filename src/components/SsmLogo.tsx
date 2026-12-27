@@ -20,8 +20,8 @@ export function SsmLogo({
 
   const frame =
     variant === "dark"
-      ? "border-[#2D3642] bg-[#F5F5F2] shadow-sm shadow-black/40"
-      : "border-[#D8D6CE] bg-white shadow-xs";
+      ? "border-[#4A392F] bg-[#FAF7F4] shadow-sm shadow-black/40"
+      : "border-[#D6C7BC] bg-white shadow-xs";
 
   return (
     <img

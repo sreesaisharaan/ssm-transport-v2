@@ -101,7 +101,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${instrumentSans.variable} ${barlowCondensed.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#12161B] text-[#161B21] font-sans selection:bg-[#E89B1E] selection:text-[#12161B]">
+      <body className="min-h-full flex flex-col bg-[#E3D5CA] text-[#2B211B] font-sans selection:bg-[#774936] selection:text-white">
         <SmoothScrollProvider>{children}</SmoothScrollProvider>
       </body>
     </html>

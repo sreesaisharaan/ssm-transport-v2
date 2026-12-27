@@ -21,11 +21,13 @@ type CategoryFilter = "all" | MaterialCategory;
 
 function resolveCategory(material: Material): MaterialCategory {
   const explicit = material.category?.trim();
-  if (explicit) return explicit;
+  if (explicit && explicit !== "other") return explicit;
   if (material.id === "m-sand" || material.id === "p-sand") return "sand";
-  if (material.id === "gravel") return "aggregate";
+  if (material.id === "gravel" || material.id === "blue-metal") {
+    return "aggregate";
+  }
   if (material.id === "bricks" || material.id === "cement") return "masonry";
-  return "other";
+  return explicit || "other";
 }
 
 function matchesFilter(
@@ -98,25 +100,25 @@ export function InteractiveMaterialsSection({
     <section
       ref={sectionRef}
       id="materials"
-      className="scroll-mt-16 border-b border-[#D8D6CE] bg-[#F3F2EE] py-16 text-[#161B21] sm:py-24"
+      className="scroll-mt-16 border-b border-[#D6C7BC] bg-[#EFE5DD] py-16 text-[#2B211B] sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 border-b border-[#D8D6CE] pb-6 sm:flex-row sm:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#D6C7BC] pb-6 sm:flex-row sm:items-end">
           <div>
-            <p className="text-sm font-semibold text-[#B4690E]">
+            <p className="text-sm font-semibold text-[#774936]">
               Our Products &amp; Daily Rate Board
             </p>
-            <h2 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-[#161B21] sm:text-5xl">
+            <h2 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-[#2B211B] sm:text-5xl">
               Live Material Prices
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-[#4E5866] sm:text-base">
+            <p className="mt-2 max-w-2xl text-sm text-[#5C4D43] sm:text-base">
               Filter by category, adjust your unit quantity right on the card,
               and tap{" "}
-              <strong className="font-semibold text-[#161B21]">Order</strong> to
+              <strong className="font-semibold text-[#2B211B]">Order</strong> to
               send a pre-filled WhatsApp booking.
             </p>
           </div>
-          <div className="inline-flex w-fit items-center gap-2 border border-[#D8D6CE] bg-white px-4 py-2 text-xs font-semibold text-[#161B21]">
+          <div className="inline-flex w-fit items-center gap-2 border border-[#D6C7BC] bg-white px-4 py-2 text-xs font-semibold text-[#2B211B]">
             <ShieldCheck className="h-4 w-4 text-[#15803D]" />
             <span>Last updated: {formattedUpdated}</span>
           </div>
@@ -133,8 +135,8 @@ export function InteractiveMaterialsSection({
                 onClick={() => setActiveFilter(tab.id)}
                 className={`rounded-sm px-4 py-2 text-xs font-semibold transition-colors cursor-pointer sm:text-sm ${
                   active
-                    ? "bg-[#12161B] text-[#E89B1E]"
-                    : "border border-[#D8D6CE] bg-white text-[#4E5866] hover:border-[#12161B] hover:text-[#161B21]"
+                    ? "bg-[#774936] text-white"
+                    : "border border-[#D6C7BC] bg-white text-[#4A3B32] hover:border-[#774936] hover:text-[#774936]"
                 }`}
               >
                 {tab.label}
@@ -144,14 +146,29 @@ export function InteractiveMaterialsSection({
         </div>
 
         <div className="materials-grid mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-          {filtered.map((material, idx) => (
-            <MaterialCard
-              key={material.id}
-              material={material}
-              whatsappNumber={whatsappNumber}
-              index={idx}
-            />
-          ))}
+          {filtered.length > 0 ? (
+            filtered.map((material, idx) => (
+              <MaterialCard
+                key={material.id}
+                material={material}
+                whatsappNumber={whatsappNumber}
+                index={idx}
+              />
+            ))
+          ) : (
+            <div className="col-span-full border border-[#D6C7BC] bg-white p-8 text-center">
+              <p className="text-sm font-semibold text-[#2B211B]">
+                No materials currently listed in this category.
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveFilter("all")}
+                className="mt-3 inline-flex items-center rounded-sm bg-[#774936] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#613A2A] cursor-pointer"
+              >
+                View all materials
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </section>
