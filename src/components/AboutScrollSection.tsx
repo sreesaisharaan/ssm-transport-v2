@@ -95,13 +95,13 @@ export function AboutScrollSection({
     <section
       ref={sectionRef}
       id="about"
-      className="surface-blush-grid scroll-mt-16 border-b border-[#DECBD0] bg-[#F7EBEC] py-16 text-[#181316] sm:py-24"
+      className="quarry-grid-light scroll-mt-16 border-b border-[#D8D6CE] bg-[#F3F2EE] py-16 text-[#161B21] sm:py-24"
     >
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
         {/* Left Framed Quarry Yard Photograph */}
         <div className="lg:col-span-6">
-          <div className="relative overflow-hidden border border-[#DECBD0] bg-white p-2 shadow-sm shadow-[#181316]/5">
-            <div className="relative overflow-hidden bg-[#131115]">
+          <div className="relative overflow-hidden border border-[#D8D6CE] bg-white p-2">
+            <div className="relative overflow-hidden bg-[#12161B]">
               <img
                 ref={photoRef}
                 src="/images/about-aggregates.jpg"
@@ -109,16 +109,16 @@ export function AboutScrollSection({
                 className="h-[260px] w-full object-cover will-change-transform sm:h-[380px] lg:h-[440px]"
               />
             </div>
-            <div className="stage-plum-merge flex flex-wrap items-center justify-between gap-3 border-t border-[#DECBD0] px-4 py-3.5 text-[#FAF5F6] sm:px-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D8D6CE] bg-[#12161B] px-4 py-3.5 text-[#F5F5F2] sm:px-5">
               <div>
-                <p className="text-xs font-semibold text-[#F7EBEC]">
+                <p className="text-xs font-semibold text-[#E89B1E]">
                   Direct Quarry Supply
                 </p>
-                <p className="font-display text-lg font-bold tracking-tight text-white">
+                <p className="font-display text-lg font-bold tracking-tight text-[#F5F5F2]">
                   Zero Brokers — Honest Unit Loads
                 </p>
               </div>
-              <span className="border border-[#F7EBEC]/45 bg-[#F7EBEC]/14 px-3 py-1 text-xs font-bold text-[#F7EBEC] tabular-nums">
+              <span className="border border-[#E89B1E]/60 bg-[#E89B1E]/15 px-3 py-1 text-xs font-bold text-[#E89B1E] tabular-nums">
                 1–6+ Units
               </span>
             </div>
@@ -127,28 +127,28 @@ export function AboutScrollSection({
 
         {/* Right Editorial Copy + Hairline Architectural Pillar Grid */}
         <div className="lg:col-span-6">
-          <p className="text-sm font-semibold text-[#8F3D4C]">
+          <p className="text-sm font-semibold text-[#B4690E]">
             About {companyName} — Est. {establishedYear}
           </p>
-          <h2 className="mt-2 font-display text-3xl font-bold leading-[1.05] tracking-tight text-[#181316] sm:text-5xl">
+          <h2 className="mt-2 font-display text-3xl font-bold leading-[1.05] tracking-tight text-[#161B21] sm:text-5xl">
             Trusted Construction Material Suppliers for Builders &amp; Homeowners
           </h2>
-          <p className="mt-4 text-sm leading-relaxed text-[#52444B] sm:text-base">
+          <p className="mt-4 text-sm leading-relaxed text-[#4E5866] sm:text-base">
             Serving customers since{" "}
-            <strong className="font-semibold text-[#181316]">
+            <strong className="font-semibold text-[#161B21]">
               {establishedYear}
             </strong>
             ,{" "}
-            <strong className="font-semibold text-[#181316]">
+            <strong className="font-semibold text-[#161B21]">
               {companyName}
             </strong>{" "}
             is among the longest-running construction material suppliers at{" "}
-            <strong className="font-semibold text-[#181316]">
+            <strong className="font-semibold text-[#161B21]">
               {fullAddress}
             </strong>
             . We combine clean quarry-sourced materials with our own dedicated
             tipper fleet, delivering across{" "}
-            <strong className="font-semibold text-[#181316]">
+            <strong className="font-semibold text-[#161B21]">
               Erode, Perundurai, Bhavani, Tirupur, and Namakkal
             </strong>
             . Whether you need a single load of plastering sand for a home
@@ -156,23 +156,23 @@ export function AboutScrollSection({
             deliver exact quantities on schedule.
           </p>
 
-          <div className="about-pillars-grid mt-8 grid grid-cols-1 border-l border-t border-[#DECBD0] bg-white sm:grid-cols-2">
+          <div className="about-pillars-grid mt-8 grid grid-cols-1 border-l border-t border-[#D8D6CE] bg-white sm:grid-cols-2">
             {whyChooseUs.map((item) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.title}
-                  className="about-pillar border-b border-r border-[#DECBD0] p-5 transition-colors hover:bg-[#FCF6F7]"
+                  className="about-pillar border-b border-r border-[#D8D6CE] p-5 transition-colors hover:bg-[#FAF9F6]"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#181316] text-[#F7EBEC]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#12161B] text-[#E89B1E]">
                       <Icon className="h-4.5 w-4.5" strokeWidth={2} />
                     </span>
-                    <h3 className="font-display text-xl font-bold text-[#181316]">
+                    <h3 className="font-display text-xl font-bold text-[#161B21]">
                       {item.title}
                     </h3>
                   </div>
-                  <p className="mt-2.5 text-xs leading-relaxed text-[#52444B] sm:text-[13px]">
+                  <p className="mt-2.5 text-xs leading-relaxed text-[#4E5866] sm:text-[13px]">
                     {item.description}
                   </p>
                 </div>
