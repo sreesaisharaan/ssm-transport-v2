@@ -12,9 +12,9 @@ const NO_STORE_HEADERS = {
 };
 
 const MAX_IP_FAILED_ATTEMPTS = 5;
+const MAX_GLOBAL_FAILED_ATTEMPTS = 15;
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 const MAX_TRACKED_IPS = 500;
-const MAX_PASSWORD_LENGTH = 256;
 
 interface RateLimitEntry {
   count: number;
@@ -23,20 +23,17 @@ interface RateLimitEntry {
 
 // Note: in multi-instance/serverless deployments, also enforce rate limiting at the WAF/edge or Redis.
 const failedAttempts = new Map<string, RateLimitEntry>();
+let globalFailures: RateLimitEntry = { count: 0, resetAt: 0 };
 
 function getClientIp(request: Request): string {
-  // Prefer Vercel's edge-overwritten header first so spoofed client headers cannot bypass throttling.
-  const vercelIp = request.headers
-    .get("x-vercel-forwarded-for")
-    ?.split(",")[0]
-    ?.trim();
+  const cfIp = request.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp) return cfIp;
+
+  const vercelIp = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
   if (vercelIp) return vercelIp;
 
   const realIp = request.headers.get("x-real-ip")?.trim();
   if (realIp) return realIp;
-
-  const cfIp = request.headers.get("cf-connecting-ip")?.trim();
-  if (cfIp) return cfIp;
 
   // Prefer the rightmost x-forwarded-for hop appended by the nearest proxy.
   const forwarded = request.headers.get("x-forwarded-for");
@@ -74,6 +71,15 @@ function getActiveEntry(ip: string, now: number): RateLimitEntry | undefined {
   return entry;
 }
 
+function getActiveGlobalEntry(now: number): RateLimitEntry | undefined {
+  if (globalFailures.count === 0) return undefined;
+  if (now >= globalFailures.resetAt) {
+    globalFailures = { count: 0, resetAt: 0 };
+    return undefined;
+  }
+  return globalFailures;
+}
+
 function recordFailure(ip: string, now: number): void {
   pruneIpEntries(now);
 
@@ -91,6 +97,16 @@ function recordFailure(ip: string, now: number): void {
       pruneIpEntries(now);
     }
   }
+
+  const activeGlobal = getActiveGlobalEntry(now);
+  if (activeGlobal) {
+    activeGlobal.count += 1;
+  } else {
+    globalFailures = {
+      count: 1,
+      resetAt: now + RATE_LIMIT_WINDOW_MS,
+    };
+  }
 }
 
 export async function POST(request: Request) {
@@ -104,9 +120,19 @@ export async function POST(request: Request) {
   const now = Date.now();
   const ip = getClientIp(request);
   const current = getActiveEntry(ip, now);
+  const activeGlobal = getActiveGlobalEntry(now);
 
-  if (current && current.count >= MAX_IP_FAILED_ATTEMPTS) {
-    const retryAfter = Math.max(1, Math.ceil((current.resetAt - now) / 1000));
+  const ipBlocked = Boolean(current && current.count >= MAX_IP_FAILED_ATTEMPTS);
+  const globalBlocked = Boolean(
+    activeGlobal && activeGlobal.count >= MAX_GLOBAL_FAILED_ATTEMPTS
+  );
+
+  if (ipBlocked || globalBlocked) {
+    const resetAt = Math.max(
+      ipBlocked ? (current?.resetAt ?? 0) : 0,
+      globalBlocked ? (activeGlobal?.resetAt ?? 0) : 0
+    );
+    const retryAfter = Math.max(1, Math.ceil((resetAt - now) / 1000));
     return NextResponse.json(
       { error: "Too many attempts. Try again later." },
       {
@@ -134,11 +160,7 @@ export async function POST(request: Request) {
       ? (body as { password: unknown }).password
       : undefined;
 
-  if (
-    typeof password !== "string" ||
-    !password ||
-    password.length > MAX_PASSWORD_LENGTH
-  ) {
+  if (typeof password !== "string" || !password) {
     return NextResponse.json(
       { error: "Invalid credentials" },
       { status: 400, headers: NO_STORE_HEADERS }
@@ -154,17 +176,9 @@ export async function POST(request: Request) {
   }
 
   failedAttempts.delete(ip);
+  globalFailures = { count: 0, resetAt: 0 };
 
-  let token: string;
-  try {
-    token = createSessionToken(SESSION_MAX_AGE_SECONDS);
-  } catch (err) {
-    console.error("Failed to create owner session token:", err);
-    return NextResponse.json(
-      { error: "Authentication service unavailable" },
-      { status: 500, headers: NO_STORE_HEADERS }
-    );
-  }
+  const token = createSessionToken(SESSION_MAX_AGE_SECONDS);
   const response = NextResponse.json({ ok: true }, { headers: NO_STORE_HEADERS });
   response.cookies.set({
     name: SESSION_COOKIE_NAME,

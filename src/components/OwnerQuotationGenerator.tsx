@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import type { Material } from "@/lib/materials";
 import {
-  MAX_QUOTATION_ITEMS,
   buildQuotationRef,
   encodeQuotationToken,
   formatDisplayDate,
@@ -27,7 +26,6 @@ import {
   type QuotationLineItem,
   type QuotationPayload,
 } from "@/lib/quotePdf";
-import { formatVariantLabel } from "@/lib/variantLabel";
 
 interface OwnerQuotationGeneratorProps {
   materials: Material[];
@@ -268,7 +266,6 @@ export function OwnerQuotationGenerator({
   const [signedPdfUrl, setSignedPdfUrl] = useState<string>("");
   const [signing, setSigning] = useState(false);
   const [signError, setSignError] = useState<string | null>(null);
-  const [previewDate] = useState<Date>(() => new Date());
 
   const resolvedItems: QuotationLineItem[] = useMemo(() => {
     return rows
@@ -281,15 +278,12 @@ export function OwnerQuotationGenerator({
           variants.length > 0
             ? variants.find((v) => v.id === row.variantId) ?? variants[0]
             : null;
-        const activeVariantLabel = activeVariant
-          ? formatVariantLabel(activeVariant, variants)
-          : undefined;
         const unitPrice = activeVariant ? activeVariant.price : mat.price;
         const unit = activeVariant ? activeVariant.unit : mat.unit;
         const qty = Math.max(0, Number.parseFloat(row.quantity) || 0);
         return {
           materialName: mat.name,
-          ...(activeVariantLabel ? { variantName: activeVariantLabel } : {}),
+          ...(activeVariant?.name ? { variantName: activeVariant.name } : {}),
           unit,
           unitPrice,
           quantity: qty,
@@ -323,7 +317,7 @@ export function OwnerQuotationGenerator({
   const livePayload: QuotationPayload = useMemo(
     () => ({
       quoteRef: "SSM-QT-PREVIEW",
-      issuedAt: previewDate,
+      issuedAt: new Date(),
       companyName,
       phone,
       whatsappNumber,
@@ -344,7 +338,6 @@ export function OwnerQuotationGenerator({
       location,
       notes,
       phone,
-      previewDate,
       resolvedItems,
       serviceAreas,
       stockAddress,
@@ -378,12 +371,8 @@ export function OwnerQuotationGenerator({
   };
 
   const addRow = () => {
-    if (materials.length === 0 || rows.length >= MAX_QUOTATION_ITEMS) return;
-    setRows((prev) =>
-      prev.length >= MAX_QUOTATION_ITEMS
-        ? prev
-        : [...prev, createDraftRow(materials, prev.length)]
-    );
+    if (materials.length === 0) return;
+    setRows((prev) => [...prev, createDraftRow(materials, prev.length)]);
   };
 
   const removeRow = (rowId: string) => {
@@ -622,13 +611,10 @@ export function OwnerQuotationGenerator({
                 <button
                   type="button"
                   onClick={addRow}
-                  disabled={rows.length >= MAX_QUOTATION_ITEMS}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#D6C7BC] bg-[#F7F2EE] px-2.5 py-1 text-xs font-semibold text-[#774936] transition hover:border-[#774936] hover:bg-[#E3D5CA] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#D6C7BC] bg-[#F7F2EE] px-2.5 py-1 text-xs font-semibold text-[#774936] transition hover:border-[#774936] hover:bg-[#E3D5CA] cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  {rows.length >= MAX_QUOTATION_ITEMS
-                    ? `Max ${MAX_QUOTATION_ITEMS} Items`
-                    : "Add Material"}
+                  Add Material
                 </button>
               </div>
 
@@ -721,7 +707,7 @@ export function OwnerQuotationGenerator({
                           >
                             {variants.map((v) => (
                               <option key={v.id} value={v.id}>
-                                {formatVariantLabel(v, variants)} — {formatInr(v.price)}
+                                {v.name} — {formatInr(v.price)}
                               </option>
                             ))}
                           </select>

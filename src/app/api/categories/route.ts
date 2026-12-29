@@ -70,13 +70,10 @@ export async function POST(request: Request) {
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to add category";
-    const isClientError = message.includes("between 1 and 50");
-    if (!isClientError) {
-      console.error("Failed to add category:", err);
-    }
+    const status = message.includes("between 1 and 50") ? 400 : 500;
     return NextResponse.json(
-      { error: isClientError ? message : "Failed to save category" },
-      { status: isClientError ? 400 : 500, headers: NO_STORE_HEADERS }
+      { error: message },
+      { status, headers: NO_STORE_HEADERS }
     );
   }
 }
@@ -124,16 +121,15 @@ export async function DELETE(request: Request) {
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to delete category";
-    const isClientError =
+    const status =
       message.startsWith("Unknown category id") ||
       message.includes("At least one") ||
-      message.includes("required");
-    if (!isClientError) {
-      console.error("Failed to delete category:", err);
-    }
+      message.includes("required")
+        ? 400
+        : 500;
     return NextResponse.json(
-      { error: isClientError ? message : "Failed to delete category" },
-      { status: isClientError ? 400 : 500, headers: NO_STORE_HEADERS }
+      { error: message },
+      { status, headers: NO_STORE_HEADERS }
     );
   }
 }

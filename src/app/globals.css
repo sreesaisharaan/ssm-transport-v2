@@ -1,92 +1,54 @@
 @import "tailwindcss";
 
 :root {
-  --espresso: #2b211b;
-  --espresso-deep: #1f1713;
-  --espresso-elevated: #3a2c24;
-  --espresso-line: #42332b;
-  --sand-light: #faf7f4;
-  --sand: #f7f2ee;
-  --sand-mid: #efe5dd;
-  --sand-deep: #e3d5ca;
-  --mortar: #ffffff;
-  --stone-line: #d6c7bc;
-  --chestnut: #774936;
-  --chestnut-hover: #613a2a;
-  --caramel: #f0cbb0;
-  --caramel-soft: #e8c5a8;
-  --ink: #2b211b;
-  --ink-muted: #5c4d43;
-  --chalk: #faf7f4;
-  --chalk-muted: #d6c7bc;
+  --background: #e3d5ca;
+  --foreground: #2b211b;
+  --accent: #774936;
+  --accent-hover: #613a2a;
+  --surface: #ffffff;
+  --border: #d6c7bc;
 }
 
 @theme inline {
-  --color-espresso: var(--espresso);
-  --color-sand: var(--sand);
-  --color-sand-deep: var(--sand-deep);
-  --color-mortar: var(--mortar);
-  --color-chestnut: var(--chestnut);
-  --color-caramel: var(--caramel);
-  --color-ink: var(--ink);
-  --color-chalk: var(--chalk);
-  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-barlow-condensed), ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 html {
-  background-color: var(--sand-deep);
-  color: var(--ink);
+  scroll-behavior: smooth;
+  background-color: var(--background);
+  color: var(--foreground);
   overflow-x: clip;
-}
-
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
 }
 
 body {
-  background: var(--sand-deep);
-  color: var(--ink);
+  background: var(--background);
+  color: var(--foreground);
   overflow-x: clip;
 }
 
-@layer base {
-  h1,
-  h2,
-  h3,
-  h4 {
-    font-family: var(--font-barlow-condensed), ui-sans-serif, system-ui, sans-serif;
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+}
+
+@keyframes ssmKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
   }
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Subtle architectural blueprint grid overlay for dark stages */
-.quarry-grid-dark {
-  background-image:
-    linear-gradient(to right, rgba(245, 237, 231, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(245, 237, 231, 0.045) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-/* Subtle quarry grain / survey lines on light sandstone canvas */
-.quarry-grid-light {
-  background-image:
-    linear-gradient(to right, rgba(43, 33, 27, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(43, 33, 27, 0.045) 1px, transparent 1px);
-  background-size: 72px 72px;
+  100% {
+    transform: scale(1.07) translate3d(-1.5%, -1%, 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -101,5 +63,10 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  [class*="ssmKenBurns"] {
+    animation: none !important;
+    transform: none !important;
   }
 }

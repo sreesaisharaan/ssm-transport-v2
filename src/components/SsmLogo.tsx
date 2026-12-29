@@ -1,33 +1,23 @@
 interface SsmLogoProps {
   className?: string;
   size?: "sm" | "md" | "lg" | "xl";
-  variant?: "dark" | "light";
 }
 
-export function SsmLogo({
-  className = "",
-  size = "md",
-  variant = "dark",
-}: SsmLogoProps) {
+export function SsmLogo({ className = "", size = "md" }: SsmLogoProps) {
   const dims =
     size === "sm"
-      ? "h-10 w-10"
+      ? "h-12 w-12"
       : size === "lg"
-        ? "h-16 w-16"
+        ? "h-20 w-20"
         : size === "xl"
           ? "h-24 w-24 sm:h-28 sm:w-28"
-          : "h-11 w-11 sm:h-12 sm:w-12";
-
-  const frame =
-    variant === "dark"
-      ? "border-[#4A392F] bg-[#FAF7F4] shadow-sm shadow-black/40"
-      : "border-[#D6C7BC] bg-white shadow-xs";
+          : "h-14 w-14 sm:h-16 sm:w-16";
 
   return (
     <img
       src="/images/ssm-logo.jpg"
       alt="SSM Transport Logo"
-      className={`${dims} shrink-0 rounded-md border object-contain p-0.5 ${frame} ${className}`}
+      className={`${dims} shrink-0 rounded-xl border border-[#D6C7BC] bg-[#FAF7F4] object-contain p-0.5 shadow-sm ${className}`}
     />
   );
 }

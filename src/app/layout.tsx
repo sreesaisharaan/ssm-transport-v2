@@ -1,21 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, Instrument_Sans } from "next/font/google";
-import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
+import { Inter, Space_Grotesk } from "next/font/google";
 import { siteUrl } from "@/lib/siteUrl";
 import "./globals.css";
 
-const instrumentSans = Instrument_Sans({
-  variable: "--font-instrument-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
 });
 
-const barlowCondensed = Barlow_Condensed({
-  variable: "--font-barlow-condensed",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -99,10 +94,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${instrumentSans.variable} ${barlowCondensed.variable} h-full antialiased`}
+      className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#E3D5CA] text-[#2B211B] font-sans selection:bg-[#774936] selection:text-white">
-        <SmoothScrollProvider>{children}</SmoothScrollProvider>
+      <body className="min-h-full flex flex-col bg-[#E3D5CA] text-[#2B211B] font-sans">
+        {children}
       </body>
     </html>
   );

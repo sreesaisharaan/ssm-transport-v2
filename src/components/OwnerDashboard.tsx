@@ -159,6 +159,7 @@ function formatTimestamp(iso: string): string {
 
 export default function OwnerDashboard({
   initialMaterials,
+  initialCategories,
   initialAuthenticated,
   companyName = "SSM Transport",
   phone = "+919842313766",
@@ -170,25 +171,10 @@ export default function OwnerDashboard({
 
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
   const [materials, setMaterials] = useState<Material[]>(initialMaterials);
+  const [categories, setCategories] = useState<CategoryItem[]>(initialCategories);
   const [drafts, setDrafts] = useState<Record<string, DraftEntry>>(() =>
     buildDrafts(initialMaterials)
   );
-  const [prevInitialMaterials, setPrevInitialMaterials] =
-    useState(initialMaterials);
-  const [prevInitialAuthenticated, setPrevInitialAuthenticated] = useState(
-    initialAuthenticated
-  );
-
-  // Sync state when server props refresh without cascading effect renders
-  if (initialMaterials !== prevInitialMaterials) {
-    setPrevInitialMaterials(initialMaterials);
-    setMaterials(initialMaterials);
-    setDrafts(buildDrafts(initialMaterials));
-  }
-  if (initialAuthenticated !== prevInitialAuthenticated) {
-    setPrevInitialAuthenticated(initialAuthenticated);
-    setAuthenticated(initialAuthenticated);
-  }
 
   // Login form state
   const [password, setPassword] = useState("");
@@ -205,12 +191,9 @@ export default function OwnerDashboard({
   // Add item form state (Step 1: Category/Group without price -> Step 2: 1..N priced item rows)
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [addMode, setAddMode] = useState<"new" | "existing">("new");
-  const [selectedParentId, setAddParentId] = useState<string>(
+  const [addParentId, setAddParentId] = useState<string>(
     initialMaterials[0]?.id ?? ""
   );
-  const addParentId = materials.some((m) => m.id === selectedParentId)
-    ? selectedParentId
-    : (materials[0]?.id ?? "");
   const [addGroupName, setAddGroupName] = useState("");
   const [addGroupSubtitle, setAddGroupSubtitle] = useState("");
   const [addItems, setAddItems] = useState<DraftAddItemRow[]>(() => [
@@ -227,6 +210,27 @@ export default function OwnerDashboard({
   const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
   const [editError, setEditError] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
+
+  // Sync if server refreshes initial props
+  useEffect(() => {
+    setMaterials(initialMaterials);
+    setDrafts(buildDrafts(initialMaterials));
+  }, [initialMaterials]);
+
+  useEffect(() => {
+    setCategories(initialCategories);
+  }, [initialCategories]);
+
+  useEffect(() => {
+    setAuthenticated(initialAuthenticated);
+  }, [initialAuthenticated]);
+
+  // Keep selected parent material valid if list changes
+  useEffect(() => {
+    if (materials.length > 0 && !materials.some((m) => m.id === addParentId)) {
+      setAddParentId(materials[0].id);
+    }
+  }, [materials, addParentId]);
 
   // Close edit modal on Escape key
   useEffect(() => {
